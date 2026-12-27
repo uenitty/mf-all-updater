@@ -410,7 +410,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
       filename,
       buffer,
       channelId: SLACK_CHANNEL_ID,
-      initialComment: "Account Update: エラーが発生。",
+      initialComment: "Manual Account Update: エラーが発生。",
       botToken: SLACK_BOT_TOKEN,
     });
     console.debug("Slackにファイルを送信。");
