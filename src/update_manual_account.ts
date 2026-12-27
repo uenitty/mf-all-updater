@@ -58,7 +58,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
 
   try {
     console.debug("ポータルページにアクセス...");
-    await page.goto(PORTAL_URL);
+    const portalResponse = await page.goto(PORTAL_URL);
 
     const outOfServiceText =
       page.getByText("一時的にサービスを停止しております");
@@ -66,6 +66,13 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
     if (await outOfServiceText.count()) {
       console.error("🟡一時的なサービス停止中のため中断。");
       return;
+    }
+
+    // 停止ページが非2xxで返る場合に備え、停止中の確認の後で判定する
+    if (portalResponse && !portalResponse.ok()) {
+      throw new Error(
+        `ポータルページの応答が異常。HTTPステータス: ${portalResponse.status()}`,
+      );
     }
 
     const iframe = page.locator("#iframe");
