@@ -183,7 +183,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
           await Promise.all([
             verificationCodeInput.waitFor({
               state: "hidden",
-              timeout: 3 * 1000,
+              timeout: 15 * 1000,
             }),
             verificationCodeInput.press("Enter"),
           ]);
