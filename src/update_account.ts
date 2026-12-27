@@ -46,7 +46,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
           console.log(`${name} [${severity}] ${message}`, { args, hints }),
       },
       userAgent:
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
     },
   );
   const page = await context.newPage();
@@ -183,7 +183,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
           await Promise.all([
             verificationCodeInput.waitFor({
               state: "hidden",
-              timeout: 3 * 1000,
+              timeout: 15 * 1000,
             }),
             verificationCodeInput.press("Enter"),
           ]);

@@ -51,14 +51,14 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
           console.log(`${name} [${severity}] ${message}`, { args, hints }),
       },
       userAgent:
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.5112.48 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
     },
   );
   const page = await context.newPage();
 
   try {
     console.debug("ポータルページにアクセス...");
-    await page.goto(PORTAL_URL);
+    const portalResponse = await page.goto(PORTAL_URL);
 
     const outOfServiceText =
       page.getByText("一時的にサービスを停止しております");
@@ -66,6 +66,13 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
     if (await outOfServiceText.count()) {
       console.error("🟡一時的なサービス停止中のため中断。");
       return;
+    }
+
+    // 停止ページが非2xxで返る場合に備え、停止中の確認の後で判定する
+    if (portalResponse && !portalResponse.ok()) {
+      throw new Error(
+        `ポータルページの応答が異常。HTTPステータス: ${portalResponse.status()}`,
+      );
     }
 
     const iframe = page.locator("#iframe");
@@ -278,7 +285,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
           await Promise.all([
             verificationCodeInput.waitFor({
               state: "hidden",
-              timeout: 3 * 1000,
+              timeout: 15 * 1000,
             }),
             verificationCodeInput.press("Enter"),
           ]);
@@ -403,7 +410,7 @@ const SLACK_BOT_TOKEN = process.env.SLACK_BOT_TOKEN || "";
       filename,
       buffer,
       channelId: SLACK_CHANNEL_ID,
-      initialComment: "Account Update: エラーが発生。",
+      initialComment: "Manual Account Update: エラーが発生。",
       botToken: SLACK_BOT_TOKEN,
     });
     console.debug("Slackにファイルを送信。");
